@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: totp-demo
+
+server:
+  port: 8080
+
+# TOTP parameters: the conventions every mainstream authenticator app expects
+totp:
+  digits: 6                 # code length (java-otp accepts 6-8)
+  period-seconds: 30        # code lifetime, seconds
+  allowed-discrepancy: 1    # verify window: +/- this many periods (clock-skew tolerance)
+  secret-bytes: 20          # raw secret size: 20 bytes = 160 bits = 32 Base32 chars
+  qr-size: 256              # QR image edge length, pixels
