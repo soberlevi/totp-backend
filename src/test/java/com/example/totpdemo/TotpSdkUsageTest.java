@@ -23,8 +23,8 @@ class TotpSdkUsageTest {
         Enrollment enrollment = totpSdk.generate("user@example.com");
 
         assertEquals("user@example.com", enrollment.accountInfo());
-        // 20 raw secret bytes Base32-encode to exactly 32 characters.
-        assertEquals(32, enrollment.secret().length());
+        // 10 raw secret bytes Base32-encode to exactly 16 characters.
+        assertEquals(16, enrollment.secret().length());
 
         String uri = enrollment.otpAuthUri();
         assertTrue(uri.startsWith("otpauth://totp/user%40example.com"));

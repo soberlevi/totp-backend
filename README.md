@@ -57,7 +57,7 @@ SDK 还没有发布到 Maven 中央仓库，先克隆 totp-sdk 仓库，把 SDK
 
     {
       "account": "user@example.com",
-      "secret": "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP",
+      "secret": "JBSWY3DPEHPK3PXP",
       "otpAuthUri": "otpauth://totp/user%40example.com?secret=...&algorithm=SHA1&digits=6&period=30",
       "digits": 6,
       "periodSeconds": 30
@@ -67,13 +67,13 @@ otpAuthUri 就是二维码的文本内容，前端也可以自己把它渲染成
 
 ### 2. 获取二维码图片（PNG）
 
-    curl "http://localhost:8080/api/totp/qrcode?account=user@example.com&secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP" -o qrcode.png
+    curl "http://localhost:8080/api/totp/qrcode?account=user@example.com&secret=JBSWY3DPEHPK3PXP" -o qrcode.png
 
 用身份验证器 App（如 FreeOTP / 身份验证器）扫码即可完成绑定。
 
 ### 3. 校验验证码
 
-    curl -X POST http://localhost:8080/api/totp/verify -H "Content-Type: application/json" -d '{"secret":"JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP","code":"123456"}'
+    curl -X POST http://localhost:8080/api/totp/verify -H "Content-Type: application/json" -d '{"secret":"JBSWY3DPEHPK3PXP","code":"123456"}'
 
 返回 {"valid": true} 或 {"valid": false}。校验允许 ±1 个周期（30 秒）
 的时钟偏差（SDK 固定参数，不可配置）。
