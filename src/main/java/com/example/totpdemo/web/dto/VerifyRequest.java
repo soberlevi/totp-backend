@@ -1,7 +1,7 @@
 package com.example.totpdemo.web.dto;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Pattern;
 
 /**
  * Request for POST /api/totp/verify.
@@ -11,11 +11,31 @@ import jakarta.validation.constraints.Pattern;
  * server-side from the logged-in user's record - never accepted
  * from the client.
  */
-public record VerifyRequest(
-        @NotBlank(message = "secret must not be blank")
-        String secret,
+public class VerifyRequest {
 
-        @NotBlank(message = "code must not be blank")
-        @Pattern(regexp = "[0-9]{6}", message = "code must be exactly 6 digits")
-        String code) {
+    @NotBlank(message = "secret must not be blank")
+    private String secret;
+
+    @NotBlank(message = "code must not be blank")
+    @Pattern(regexp = "[0-9]{6}", message = "code must be exactly 6 digits")
+    private String code;
+
+    public VerifyRequest() {
+    }
+
+    public String getSecret() {
+        return secret;
+    }
+
+    public void setSecret(String secret) {
+        this.secret = secret;
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public void setCode(String code) {
+        this.code = code;
+    }
 }

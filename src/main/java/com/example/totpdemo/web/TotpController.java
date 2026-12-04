@@ -6,8 +6,8 @@ import com.example.totpdemo.web.dto.VerifyRequest;
 import com.example.totpdemo.web.dto.VerifyResponse;
 import io.github.soberlevi.totp.Enrollment;
 import io.github.soberlevi.totp.TotpSdk;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
+import javax.validation.Valid;
+import javax.validation.constraints.NotBlank;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -45,7 +45,7 @@ public class TotpController {
      */
     @PostMapping("/secret")
     public SecretResponse createSecret(@Valid @RequestBody CreateSecretRequest request) {
-        Enrollment enrollment = totpSdk.generate(request.account());
+        Enrollment enrollment = totpSdk.generate(request.getAccount());
         return new SecretResponse(
                 enrollment.accountInfo(),
                 enrollment.secret(),
@@ -74,6 +74,6 @@ public class TotpController {
      */
     @PostMapping("/verify")
     public VerifyResponse verify(@Valid @RequestBody VerifyRequest request) {
-        return new VerifyResponse(totpSdk.verify(request.secret(), request.code()));
+        return new VerifyResponse(totpSdk.verify(request.getSecret(), request.getCode()));
     }
 }

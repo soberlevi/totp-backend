@@ -19,8 +19,8 @@ TOTP 生成 / 验证与二维码全部来自单独仓库的 SDK
 
 ## 环境要求
 
-- JDK 17 或更高
-- Maven 3.9+（或用你 IDE 自带的 Maven）
+- JDK 8 或更高（Spring Boot 2.7.18，Java 8 即可编译运行）
+- Maven 3.6.3+（或用你 IDE 自带的 Maven）
 
 ## 运行
 
