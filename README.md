@@ -39,7 +39,7 @@ SDK 还没有发布到 Maven 中央仓库，先克隆 totp-sdk 仓库，把 SDK
     mvn clean package
     java -jar target/totp-demo-0.0.1-SNAPSHOT.jar
 
-启动后服务监听 http://localhost:8080 。跑测试：
+启动后浏览器打开 http://localhost:8080/ 就是前端页面（生成密钥、扫码、校验）；接口在 /api/totp/ 下。跑测试：
 
     mvn test
 
