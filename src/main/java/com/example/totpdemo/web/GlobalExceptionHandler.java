@@ -12,6 +12,8 @@ import java.util.stream.Collectors;
 /**
  * Turns validation failures into HTTP 400 with a readable
  * RFC 9457 ProblemDetail body, instead of the default error page.
+ * IllegalArgumentException covers the SDK's own input rules
+ * (e.g. account info containing a colon, a malformed secret).
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -24,6 +26,14 @@ public class GlobalExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
         problem.setTitle("Invalid request parameters");
         problem.setDetail(detail);
+        return problem;
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ProblemDetail handleIllegalArgument(IllegalArgumentException ex) {
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+        problem.setTitle("Invalid request parameters");
+        problem.setDetail(ex.getMessage());
         return problem;
     }
 

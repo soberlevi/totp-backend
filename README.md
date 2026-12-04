@@ -4,26 +4,18 @@
 为账号信息生成密钥、生成二维码内容（otpauth:// URI 与 PNG 图片）、校验验证码。
 参数与主流身份验证器 App 的约定一致：HMAC-SHA1、6 位、30 秒。
 
-核心能力优先使用成熟库，本项目只写 Spring 装配与必要的薄封装：
+TOTP 生成 / 验证与二维码全部来自单独仓库的 SDK
+（soberlevi/totp-sdk），本项目只写 REST 接口层：
 
 | 能力 | 使用的库 | Maven 坐标 |
 | --- | --- | --- |
 | Web 接口 | Spring Boot Starter Web | org.springframework.boot:spring-boot-starter-web |
 | 参数校验 | Spring Boot Starter Validation | org.springframework.boot:spring-boot-starter-validation |
-| 验证码生成 / 校验（HOTP + TOTP 核心算法） | java-otp（jchambers） | com.eatthepath:java-otp:1.0.0 |
-| Base32 编解码（密钥的存储 / 展示形式） | Apache Commons Codec | commons-codec:commons-codec:1.23.0 |
-| 二维码编码 | ZXing | com.google.zxing:core / javase:3.5.3 |
+| TOTP 生成 / 验证 / 二维码 | totp-sdk（单独仓库） | io.github.soberlevi:totp-sdk-spring-boot-starter:1.0.0-SNAPSHOT |
 | 测试 | Spring Boot Starter Test (JUnit 5) | org.springframework.boot:spring-boot-starter-test |
 
-java-otp 是个很专注的库：零依赖，只做一件事——用一个密钥和时间点
-生成 / 校验一次性密码。它不管下面这些，本项目用薄封装补上（都在
-TotpService 里，一目了然）：
-
-- 密钥生成：JDK 自带的 KeyGenerator 生成随机密钥字节，
-  再用 Commons Codec 的 Base32 编码成 App 用的密钥字符串；
-- otpauth:// URI 拼接：二维码的文本内容，按 App 约定格式手工拼；
-- ±1 时间窗校验：java-otp 的 validate 只比对单个时间点，
-  时钟偏差容错由调用方自己循环相邻周期实现。
+引入 starter 后直接注入 `TotpSdk` 即可，不用任何配置。账号信息不能
+包含冒号（含冒号接口返回 400），因为身份验证器会按冒号切分显示名。
 
 ## 环境要求
 
@@ -31,6 +23,14 @@ TotpService 里，一目了然）：
 - Maven 3.9+（或用你 IDE 自带的 Maven）
 
 ## 运行
+
+SDK 还没有发布到 Maven 中央仓库，先克隆 totp-sdk 仓库，把 SDK
+装到本地 Maven 仓库（只需一次，SDK 更新后再装一次）：
+
+    git clone https://github.com/soberlevi/totp-sdk.git
+    cd totp-sdk && mvn install
+
+然后回到本项目：
 
     mvn spring-boot:run
 
@@ -43,8 +43,9 @@ TotpService 里，一目了然）：
 
     mvn test
 
-测试里用 RFC 6238 官方测试向量验证了整条链路（密钥
-GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ 在 T=59s 时的 6 位码为 287082）。
+测试用 TotpSdk.create() 直接验证 SDK 的生成结果（URI 形状、无 issuer）
+与错误码校验；算法层面的 RFC 6238 官方测试向量在 totp-sdk 仓库
+自己的测试里覆盖。
 
 ## 接口
 
@@ -75,30 +76,16 @@ otpAuthUri 就是二维码的文本内容，前端也可以自己把它渲染成
     curl -X POST http://localhost:8080/api/totp/verify -H "Content-Type: application/json" -d '{"secret":"JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP","code":"123456"}'
 
 返回 {"valid": true} 或 {"valid": false}。校验允许 ±1 个周期（30 秒）
-的时钟偏差，可在 application.yml 里改 totp.allowed-discrepancy。
-
-## 配置（application.yml 的 totp.*）
-
-| 配置项 | 默认值 | 说明 |
-| --- | --- | --- |
-| totp.digits | 6 | 验证码位数（java-otp 支持 6–8） |
-| totp.period-seconds | 30 | 每个验证码的有效期（秒） |
-| totp.allowed-discrepancy | 1 | 校验时前后各放宽几个周期 |
-| totp.secret-bytes | 20 | 生成密钥的原始字节数（20 字节 = 160 bit = 32 个 Base32 字符） |
-| totp.qr-size | 256 | 二维码图片边长（像素） |
+的时钟偏差（SDK 固定参数，不可配置）。
 
 ## 目录结构
 
     src/main/java/com/example/totpdemo/
-      TotpDemoApplication.java      启动类
-      config/TotpProperties.java    totp.* 配置映射
-      config/TotpConfig.java        把 java-otp 生成器与 Clock 装配为 Spring Bean
-      service/TotpService.java      密钥 / URI / 当前码 / 校验（薄封装）
-      service/QrCodeService.java    二维码 PNG 生成（直接调 ZXing）
-      web/TotpController.java       三个 REST 接口
+      TotpDemoApplication.java      启动类（TotpSdk 由 SDK starter 自动装配）
+      web/TotpController.java       三个 REST 接口（注入 TotpSdk）
       web/GlobalExceptionHandler.java  校验失败统一转 400
       web/dto/                      请求 / 响应对象
-    src/test/java/com/example/totpdemo/service/TotpServiceTest.java
+    src/test/java/com/example/totpdemo/TotpSdkUsageTest.java
 
 ## 上生产前要注意
 

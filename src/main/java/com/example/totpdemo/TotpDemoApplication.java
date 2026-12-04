@@ -1,12 +1,14 @@
 package com.example.totpdemo;
 
-import com.example.totpdemo.config.TotpProperties;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
 
+/**
+ * Entry point. The TotpSdk bean comes from the totp-sdk starter's
+ * auto-configuration (io.github.soberlevi:totp-sdk-spring-boot-starter);
+ * no TOTP configuration is needed here.
+ */
 @SpringBootApplication
-@EnableConfigurationProperties(TotpProperties.class)
 public class TotpDemoApplication {
 
     public static void main(String[] args) {
